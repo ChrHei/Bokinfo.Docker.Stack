@@ -1,0 +1,55 @@
+version: '3.9'
+
+services:
+  mssql:
+    image: heinback/sqlserver-fts:2022
+    deploy:
+      resources:
+        limits:
+          memory: 3G
+    ports:
+      - "1433:1433"
+    secrets:
+      - mssql-sa-password
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD_FILE: "/run/secrets/mssql-sa-password"
+    volumes:
+      - sql_data:/var/opt/mssql
+      - type: bind
+        source: D:\database\backup
+        target: /var/opt/mssql/backup
+        read_only: true
+    networks:
+      - net
+
+  solr:
+    image: heinback/solr-bokinfo:8.0.15
+    environment:
+          SOLR_HEAP: 512m    
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    ports:
+    - 8983:8983
+    volumes:
+      - solr_data:/var/solr
+    networks:
+      - net
+
+volumes:
+  sql_data:
+    external: true
+    name: bokinfo_sql_data
+
+  solr_data:
+    external: true
+    name: bokinfo_data
+
+networks:
+  net:
+
+secrets:
+  mssql-sa-password:
+    external: true
